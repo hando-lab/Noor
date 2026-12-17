@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050807" />
+  <title>NOOR — Quran & Islamic Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            noor: { bg: '#050807', card: '#0C1613', emerald: '#0F3D2E', accent: '#10B981', gold: '#D4AF37', goldLight: '#F3E5AB' }
+          },
+          fontFamily: { quran: ['"Amiri Quran"', 'serif'], display: ['"Playfair Display"', 'serif'], sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #050807; color: #F3F4F6; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    @keyframes floatParticle { 0%, 100% { transform: translateY(0px); opacity: 0.3; } 50% { transform: translateY(-24px); opacity: 0.9; } }
+    @keyframes glowPulse { 0%, 100% { filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.45)); } 50% { filter: drop-shadow(0 0 38px rgba(212, 175, 55, 0.85)); } }
+    .splash-glow { animation: glowPulse 3s ease-in-out infinite; }
+    .particle { position: absolute; border-radius: 9999px; background: #D4AF37; animation: floatParticle 4s ease-in-out infinite; }
+    tajweed.ghunnah { color: #10B981; font-weight: 600; }
+    tajweed.ikhafa, tajweed.ikhafa_shafawi { color: #38BDF8; }
+    tajweed.idgham_ghunnah, tajweed.idgham_shafawi, tajweed.idgham_mutajanisayn { color: #A78BFA; }
+    tajweed.idgham_wo_ghunnah { color: #94A3B8; }
+    tajweed.iqlab { color: #F59E0B; }
+    tajweed.qalaqah { color: #F43F5E; }
+    tajweed.madda_normal, tajweed.madda_permissible, tajweed.madda_obligatory, tajweed.madda_necessary { color: #EAB308; }
+    tajweed.ham_wasl, tajweed.laam_shamsiyah, tajweed.slnt { color: #6B7280; }
+    .ayah-active { background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(212, 175, 55, 0.08)); border-color: rgba(212, 175, 55, 0.65) !important; box-shadow: 0 0 24px rgba(212, 175, 55, 0.12); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-black">
+  <div id="app" class="w-full max-w-md min-h-screen bg-noor-bg relative flex flex-col border-x border-white/5 shadow-2xl overflow-hidden">
+    <div id="splash" class="fixed inset-0 z-50 bg-noor-bg flex flex-col items-center justify-center transition-opacity duration-700">
+      <div class="particle w-1.5 h-1.5 top-1/4 left-1/4" style="animation-delay:0s"></div>
+      <div class="particle w-1 h-1 top-1/3 right-1/4" style="animation-delay:1.2s"></div>
+      <div class="particle w-2 h-2 bottom-1/3 left-1/3" style="animation-delay:0.6s"></div>
+      <div class="particle w-1 h-1 bottom-1/4 right-1/3" style="animation-delay:1.8s"></div>
+      <div class="splash-glow mb-6">
+        <svg width="92" height="92" viewBox="0 0 100 100" fill="none">
+          <path d="M74 68.5C69.2 71.1 63.7 72.5 57.8 72.5C39.1 72.5 24 57.4 24 38.7C24 27.6 29.3 17.7 37.6 11.5C21.5 16.3 10 31.2 10 48.8C10 70.4 27.6 88 49.2 88C64.2 88 77.2 79.5 83.6 67.1C80.6 67.9 77.3 68.4 74 68.5Z" fill="url(#goldGrad)"/>
+          <circle cx="68" cy="28" r="3.5" fill="#F3E5AB"/>
+          <defs><linearGradient id="goldGrad" x1="10" y1="12" x2="84" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#F3E5AB"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs>
+        </svg>
+      </div>
+      <h1 class="font-display text-4xl tracking-[0.28em] text-noor-gold font-bold">NOOR</h1>
+      <p class="text-xs tracking-[0.35em] text-emerald-400/80 uppercase mt-2">Quran & Companion</p>
+    </div>
+
+    <header class="sticky top-0 z-30 bg-noor-bg/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-noor-gold to-emerald-800 flex items-center justify-center text-xs font-bold text-black">ن</div>
+        <span class="font-display text-lg tracking-[0.18em] text-noor-gold font-semibold">NOOR</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="tajweedToggleBtn" onclick="toggleTajweed()" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-noor-gold/40 bg-noor-emerald/40 text-noor-goldLight transition">Tajweed: ON</button>
+        <button onclick="openSettings()" class="p-1.5 rounded-full hover:bg-white/10 text-gray-300" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto pb-28 px-4 pt-4 no-scrollbar">
+      <section id="view-home" class="space-y-4">
+        <div class="rounded-2xl p-5 bg-gradient-to-br from-noor-emerald via-[#0a291f] to-noor-card border border-noor-gold/25">
+          <p class="text-[11px] uppercase tracking-widest text-noor-gold">Assalamu Alaikum</p>
+          <h2 class="text-xl font-semibold text-white mt-1" id="lastReadTitle">Continue Reading</h2>
+          <p class="text-xs text-emerald-200/80 mt-0.5" id="lastReadSub">Surah Al-Fatihah • Ayah 1</p>
+          <button onclick="openLastRead()" class="mt-4 px-4 py-2 rounded-xl bg-noor-gold text-black text-xs font-semibold">Open Reader →</button>
+        </div>
+        <div class="rounded-2xl p-4 bg-noor-card border border-white/10 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-gray-400 uppercase tracking-wider">Next Prayer</p>
+            <h3 class="text-lg font-semibold text-white mt-0.5" id="nextPrayerName">Loading...</h3>
+            <p class="text-xs text-emerald-400" id="prayerLocationLabel">Local Area</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xl font-mono text-noor-gold font-bold" id="nextPrayerTime">--:--</p>
+            <button onclick="switchTab('prayers')" class="text-[11px] text-gray-300 underline mt-1">View Timetable</button>
+          </div>
+        </div>
+        <div class="rounded-2xl p-4 bg-noor-card border border-white/10">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-medium text-gray-200">Personal Daily Goal</span>
+            <span class="text-xs text-noor-gold font-semibold" id="streakBadge">Stage 1 Active</span>
+          </div>
+          <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+            <div id="goalBar" class="h-full bg-gradient-to-r from-emerald-500 to-noor-gold w-1/4 rounded-full"></div>
+          </div>
+          <p class="text-[10px] text-gray-400 mt-2">NOOR points track personal app goals only—not Hasanat. Only Allah knows the true reward of deeds.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('quran')" class="p-4 rounded-2xl bg-noor-card border border-white/10 text-left">
+            <span class="text-noor-gold text-lg">📖</span>
+            <p class="text-sm font-semibold mt-1">All 114 Surahs</p>
+            <p class="text-[11px] text-gray-400">Live verified text</p>
+          </button>
+          <button onclick="switchTab('prayers')" class="p-4 rounded-2xl bg-noor-card border border-white/10 text-left">
+            <span class="text-emerald-400 text-lg">🕌</span>
+            <p class="text-sm font-semibold mt-1">Prayer Times</p>
+            <p class="text-[11px] text-gray-400">Daily schedule</p>
+          </button>
+        </div>
+      </section>
+
+      <section id="view-quran" class="hidden space-y-3">
+        <input id="surahSearch" oninput="filterSurahs()" type="text" placeholder="Search Surah by name or number..." class="w-full px-3.5 py-2.5 rounded-xl bg-noor-card border border-white/10 text-sm text-white" />
+        <div id="surahList" class="space-y-2.5"><p class="text-center text-xs text-gray-400 py-8">Loading all 114 Surahs...</p></div>
+      </section>
+
+      <section id="view-reader" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="switchTab('quran')" class="text-xs text-emerald-400 hover:underline">← Back to Surahs</button>
+          <div class="flex items-center gap-2">
+            <button onclick="changeFontSize(-2)" class="px-2 py-1 rounded bg-white/10 text-xs">A-</button>
+            <button onclick="changeFontSize(2)" class="px-2 py-1 rounded bg-white/10 text-xs">A+</button>
+          </div>
+        </div>
+        <div class="text-center py-4 rounded-2xl bg-gradient-to-b from-noor-emerald/50 to-noor-card border border-noor-gold/25">
+          <p class="font-quran text-3xl text-noor-goldLight" id="readerSurahArabic">الفاتحة</p>
+          <h2 class="text-lg font-semibold mt-1" id="readerSurahName">Al-Fatihah</h2>
+          <p class="text-xs text-gray-400" id="readerSurahMeta">Meccan • 7 Ayahs</p>
+          <div class="mt-3 flex justify-center">
+            <button onclick="playFullSurah()" class="px-4 py-1.5 rounded-full bg-noor-gold text-black text-xs font-semibold">▶ Recite Surah</button>
+          </div>
+        </div>
+        <div id="tajweedLegend" class="flex flex-wrap gap-2 text-[10px] p-2.5 rounded-xl bg-noor-card border border-white/10">
+          <span class="text-emerald-400">● Ghunnah</span><span class="text-sky-400">● Ikhfa</span><span class="text-purple-400">● Idgham</span><span class="text-amber-500">● Iqlab</span><span class="text-rose-500">● Qalqalah</span><span class="text-yellow-500">● Madd</span>
+        </div>
+        <div id="ayahContainer" class="space-y-3"></div>
+      </section>
+
+      <section id="view-prayers" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-white">Prayer Times</h2>
+          <button onclick="detectLocationPrayers()" class="text-xs px-3 py-1 rounded-full bg-noor-emerald text-emerald-200 border border-emerald-500/30">Use My GPS</button>
+        </div>
+        <div id="prayerTimetable" class="space-y-2.5"></div>
+      </section>
+    </main>
+    <div id="audioBar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-md px-3 z-30">
+      <div class="rounded-2xl bg-[#0f1f1a]/95 backdrop-blur-md border border-noor-gold/40 p-3 flex items-center justify-between shadow-xl">
+        <div class="truncate pr-2">
+          <p class="text-xs font-semibold text-noor-goldLight truncate" id="audioTitle">Authorized Recitation</p>
+          <p class="text-[10px] text-gray-300" id="audioSub">Loading audio...</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="togglePlayPause()" id="playPauseBtn" class="w-8 h-8 rounded-full bg-noor-gold text-black font-bold text-xs flex items-center justify-center">❚❚</button>
+          <button onclick="stopAudio()" class="w-7 h-7 rounded-full bg-white/10 text-gray-300 text-xs flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <audio id="quranAudio" preload="none"></audio>
+    </div>
+
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-noor-bg/95 backdrop-blur-md border-t border-white/10 flex justify-around py-2.5 z-40">
+      <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center text-noor-gold text-[10px] gap-1" data-tab="home"><span class="text-base">⌂</span><span>Home</span></button>
+      <button onclick="switchTab('quran')" class="nav-btn flex flex-col items-center text-gray-400 text-[10px] gap-1" data-tab="quran"><span class="text-base">📖</span><span>Quran</span></button>
+      <button onclick="switchTab('prayers')" class="nav-btn flex flex-col items-center text-gray-400 text-[10px] gap-1" data-tab="prayers"><span class="text-base">🕌</span><span>Prayers</span></button>
+    </nav>
+
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end justify-center">
+      <div class="w-full max-w-md bg-noor-card rounded-t-3xl border-t border-noor-gold/30 p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-base font-semibold text-noor-gold">Reader Settings</h3>
+          <button onclick="closeSettings()" class="text-gray-400 text-lg">✕</button>
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1">Translation Language</label>
+          <select id="translationSelect" onchange="changeTranslation(this.value)" class="w-full p-2.5 rounded-xl bg-black border border-white/15 text-sm text-white">
+            <option value="131">English — Dr. Mustafa Khattab (The Clear Quran)</option>
+            <option value="20">English — Saheeh International</option>
+            <option value="97">Urdu — Fateh Muhammad Jalandhri</option>
+            <option value="136">French — Muhammad Hamidullah</option>
+            <option value="83">Spanish — Sheikh Isa Garcia</option>
+            <option value="77">Turkish — Diyanet Isleri</option>
+            <option value="33">Indonesian — Ministry of Religious Affairs</option>
+            <option value="161">Bengali — Taisirul Quran</option>
+            <option value="27">German — Frank Bubenheim & Nadeem</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1">Reciter</label>
+          <select id="reciterSelect" onchange="state.reciterId = this.value" class="w-full p-2.5 rounded-xl bg-black border border-white/15 text-sm text-white">
+            <option value="7">Mishary Rashid Alafasy</option>
+            <option value="1">AbdulBaset AbdulSamad</option>
+            <option value="6">Mahmoud Khalil Al-Husary</option>
+            <option value="3">Abdur-Rahman as-Sudais</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { surahs: [], currentSurah: 1, translationId: localStorage.getItem('noor_trans') || '131', reciterId: '7', tajweedOn: true, arabicSize: 28, audioSegments: [] };
+    const audioEl = document.getElementById('quranAudio');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('translationSelect').value = state.translationId;
+      setTimeout(() => { const s = document.getElementById('splash'); s.style.opacity = '0'; setTimeout(() => s.remove(), 700); }, 1600);
+      loadSurahs();
+      detectLocationPrayers();
+    });
+
+    function switchTab(tab) {
+      ['home', 'quran', 'reader', 'prayers'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab || (tab === 'reader' && btn.dataset.tab === 'quran');
+        btn.classList.toggle('text-noor-gold', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+    }
+
+    async function loadSurahs() {
+      try {
+        const res = await fetch('https://api.quran.com/api/v4/chapters');
+        const data = await res.json();
+        state.surahs = data.chapters;
+        renderSurahs(state.surahs);
+        const saved = localStorage.getItem('noor_last_surah');
+        if (saved) {
+          state.currentSurah = parseInt(saved);
+          const ch = state.surahs.find(c => c.id === state.currentSurah);
+          if (ch) document.getElementById('lastReadSub').textContent = `Surah ${ch.name_simple}`;
+        }
+      } catch (e) {
+        document.getElementById('surahList').innerHTML = `<p class="text-xs text-rose-400 text-center py-6">Network error loading Surahs.</p>`;
+      }
+    }
+
+    function renderSurahs(list) {
+      document.getElementById('surahList').innerHTML = list.map(ch => `
+        <button onclick="openSurah(${ch.id})" class="w-full p-3.5 rounded-2xl bg-noor-card border border-white/10 hover:border-noor-gold/40 flex items-center justify-between transition text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-noor-emerald/60 border border-noor-gold/30 flex items-center justify-center text-xs font-bold text-noor-gold">${ch.id}</div>
+            <div><p class="text-sm font-semibold text-white">${ch.name_simple}</p><p class="text-[11px] text-gray-400">${ch.translated_name.name} • ${ch.verses_count} Ayahs</p></div>
+          </div>
+          <span class="font-quran text-xl text-noor-goldLight">${ch.name_arabic}</span>
+        </button>`).join('');
+    }
+
+    function filterSurahs() {
+      const q = document.getElementById('surahSearch').value.toLowerCase();
+      renderSurahs(state.surahs.filter(c => c.name_simple.toLowerCase().includes(q) || String(c.id).includes(q)));
+    }
+
+    function openLastRead() { openSurah(state.currentSurah); }
+
+    async function openSurah(id) {
+      state.currentSurah = id;
+      localStorage.setItem('noor_last_surah', id);
+      const ch = state.surahs.find(c => c.id === id);
+      document.getElementById('readerSurahArabic').textContent = ch?.name_arabic || '';
+      document.getElementById('readerSurahName').textContent = ch?.name_simple || `Surah ${id}`;
+      document.getElementById('readerSurahMeta').textContent = `${ch?.revelation_place || ''} • ${ch?.verses_count || ''} Ayahs`;
+      document.getElementById('ayahContainer').innerHTML = `<p class="text-center text-xs text-gray-400 py-8">Loading verses...</p>`;
+      switchTab('reader');
+      try {
+        const [tajRes, transRes] = await Promise.all([
+          fetch(`https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?chapter_number=${id}`),
+          fetch(`https://api.quran.com/api/v4/quran/translations/${state.translationId}?chapter_number=${id}`)
+        ]);
+        const tajData = await tajRes.json();
+        const transData = await transRes.json();
+        document.getElementById('ayahContainer').innerHTML = tajData.verses.map((v, i) => {
+          const cleanTrans = (transData.translations[i]?.text || '').replace(/<sup.*?<\/sup>/g, '');
+          const arabicHtml = state.tajweedOn ? v.text_uthmani_tajweed : v.text_uthmani_tajweed.replace(/<[^>]+>/g, '');
+          return `
+            <div id="ayah-${v.verse_key}" class="p-4 rounded-2xl bg-noor-card border border-white/10 transition-all duration-300 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="px-2.5 py-0.5 rounded-full bg-noor-emerald/60 border border-noor-gold/30 text-[10px] font-mono text-noor-gold">${v.verse_key}</span>
+                <button onclick="copyAyah('${v.verse_key}')" class="text-[10px] text-gray-400 hover:text-noor-gold">Copy</button>
+              </div>
+              <p dir="rtl" style="font-size:${state.arabicSize}px; line-height:2.1" class="font-quran text-right text-gray-100">${arabicHtml}</p>
+              <p class="text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-2.5">${cleanTrans}</p>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        document.getElementById('ayahContainer').innerHTML = `<p class="text-center text-xs text-rose-400 py-6">Failed to load verses.</p>`;
+      }
+    }
+
+    function toggleTajweed() {
+      state.tajweedOn = !state.tajweedOn;
+      document.getElementById('tajweedToggleBtn').textContent = `Tajweed: ${state.tajweedOn ? 'ON' : 'OFF'}`;
+      document.getElementById('tajweedLegend').classList.toggle('hidden', !state.tajweedOn);
+      if (!document.getElementById('view-reader').classList.contains('hidden')) openSurah(state.currentSurah);
+    }
+
+    function changeFontSize(delta) {
+      state.arabicSize = Math.max(20, Math.min(46, state.arabicSize + delta));
+      document.querySelectorAll('#ayahContainer p[dir="rtl"]').forEach(p => p.style.fontSize = `${state.arabicSize}px`);
+    }
+
+    async function playFullSurah() {
+      document.getElementById('audioBar').classList.remove('hidden');
+      document.getElementById('audioSub').textContent = `Fetching Surah ${state.currentSurah} audio...`;
+      try {
+        const res = await fetch(`https://api.quran.com/api/v4/chapter_recitations/${state.reciterId}/${state.currentSurah}?segments=true`);
+        const data = await res.json();
+        state.audioSegments = data.audio_file.timestamps || [];
+        audioEl.src = data.audio_file.audio_url;
+        audioEl.play();
+        document.getElementById('audioSub').textContent = `Playing Surah ${state.currentSurah}`;
+        document.getElementById('playPauseBtn').textContent = '❚❚';
+      } catch (e) {
+        document.getElementById('audioSub').textContent = 'Audio unavailable.';
+      }
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!state.audioSegments.length) return;
+      const ms = audioEl.currentTime * 1000;
+      const current = state.audioSegments.find(t => ms >= t.timestamp_from && ms <= t.timestamp_to);
+      if (current) {
+        document.querySelectorAll('.ayah-active').forEach(el => el.classList.remove('ayah-active'));
+        const el = document.getElementById(`ayah-${current.verse_key}`);
+        if (el) { el.classList.add('ayah-active'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      }
+    });
+
+    function togglePlayPause() { if (audioEl.paused) { audioEl.play(); document.getElementById('playPauseBtn').textContent = '❚❚'; } else { audioEl.pause(); document.getElementById('playPauseBtn').textContent = '▶'; } }
+    function stopAudio() { audioEl.pause(); audioEl.currentTime = 0; document.getElementById('audioBar').classList.add('hidden'); }
+    function copyAyah(key) { const el = document.getElementById(`ayah-${key}`); if (el) navigator.clipboard.writeText(el.innerText); }
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function changeTranslation(id) { state.translationId = id; localStorage.setItem('noor_trans', id); closeSettings(); if (!document.getElementById('view-reader').classList.contains('hidden')) openSurah(state.currentSurah); }
+
+    async function loadPrayerTimes(lat, lon, label) {
+      document.getElementById('prayerLocationLabel').textContent = label;
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=2`);
+        const { data } = await res.json();
+        const t = data.timings;
+        const prayers = [['Fajr', t.Fajr], ['Sunrise', t.Sunrise], ['Dhuhr', t.Dhuhr], ['Asr', t.Asr], ['Maghrib', t.Maghrib], ['Isha', t.Isha]];
+        document.getElementById('prayerTimetable').innerHTML = prayers.map(([n, time]) => `
+          <div class="p-3.5 rounded-2xl bg-noor-card border border-white/10 flex justify-between items-center">
+            <span class="text-sm font-medium text-white">${n}</span><span class="font-mono text-noor-gold font-semibold">${time}</span>
+          </div>`).join('');
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const next = prayers.find(([n, time]) => { const [h, m] = time.split(':').map(Number); return n !== 'Sunrise' && (h * 60 + m) > nowMins; }) || ['Fajr (Tomorrow)', t.Fajr];
+        document.getElementById('nextPrayerName').textContent = next[0];
+        document.getElementById('nextPrayerTime').textContent = next[1];
+      } catch (e) { document.getElementById('nextPrayerName').textContent = 'Unavailable'; }
+    }
+
+    function detectLocationPrayers() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => loadPrayerTimes(pos.coords.latitude, pos.coords.longitude, 'Current GPS Location'),
+          () => loadPrayerTimes(21.4225, 39.8262, 'Makkah (Fallback)')
+        );
+      } else {
+        loadPrayerTimes(21.4225, 39.8262, 'Makkah (Fallback)');
+      }
+    }
+  </script>
+</body>
+</html>
+<button onclick="switchTab('studio')" class="nav-btn flex flex-col items-center text-gray-400 text-[10px] gap-1" data-tab="studio">
+  <span class="text-base">🎙</span><span>Studio</span>
+</button>
+<section id="view-studio" class="hidden space-y-4">
+  <div class="rounded-2xl p-4 bg-gradient-to-br from-noor-emerald/70 to-noor-card border border-noor-gold/30 space-y-3">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-noor-gold">Private Local Studio</p>
+        <h2 class="text-base font-semibold text-white">Record & Compare</h2>
+      </div>
+      <span id="recTimer" class="font-mono text-sm text-noor-goldLight bg-black/40 px-2.5 py-1 rounded-lg">00:00</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <input id="recSurahInput" type="number" min="1" max="114" value="1" class="p-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white" />
+      <input id="recAyahInput" type="number" min="1" max="286" value="1" class="p-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white" />
+    </div>
+    <canvas id="waveformCanvas" width="320" height="58" class="w-full h-14 rounded-xl bg-black/50 border border-white/5"></canvas>
+    <div class="flex items-center justify-center gap-3 pt-1">
+      <button id="recStartBtn" onclick="startRecording()" class="px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-semibold">● Record</button>
+      <button id="recPauseBtn" onclick="togglePauseRecording()" disabled class="px-3 py-2 rounded-full bg-white/10 text-gray-300 text-xs disabled:opacity-40">Pause</button>
+      <button id="recStopBtn" onclick="stopRecording()" disabled class="px-3.5 py-2 rounded-full bg-noor-gold text-black text-xs font-semibold disabled:opacity-40">Stop & Save</button>
+    </div>
+    <p id="recStatus" class="text-[11px] text-center text-gray-400">Recordings stay 100% private on your device.</p>
+  </div>
+
+  <div class="rounded-2xl p-4 bg-noor-card border border-white/10 space-y-2.5">
+    <h3 class="text-xs font-semibold text-noor-gold uppercase tracking-wider">Compare with Sheikh</h3>
+    <div class="flex gap-2">
+      <button onclick="playSheikhComparison()" class="flex-1 py-2 rounded-xl bg-noor-emerald text-emerald-100 text-xs font-medium border border-emerald-500/30">▶ Play Sheikh Ayah</button>
+      <button onclick="playLatestRecording()" class="flex-1 py-2 rounded-xl bg-white/10 text-white text-xs font-medium border border-white/10">▶ Play My Latest</button>
+    </div>
+    <audio id="compareSheikhAudio" class="w-full hidden"></audio>
+  </div>
+
+  <div class="rounded-2xl p-4 bg-noor-card border border-white/10 space-y-2.5">
+    <div class="flex justify-between items-center">
+      <h3 class="text-xs font-semibold text-noor-gold uppercase tracking-wider">AI Recitation Check</h3>
+      <button onclick="runRecitationFeedback()" class="text-[11px] px-2.5 py-1 rounded-full bg-noor-gold/20 text-noor-gold border border-noor-gold/40">Analyze Latest</button>
+    </div>
+    <div id="aiFeedbackBox" class="text-xs text-gray-300 leading-relaxed bg-black/40 p-3 rounded-xl border border-white/5">
+      Record an Ayah first, then tap <strong>Analyze Latest</strong>. Never invents mistakes; requires a verified Quran ASR backend for automated pronunciation & Tajweed checks.
+    </div>
+  </div>
+
+  <div id="recordingLibrary" class="space-y-2"></div>
+</section>
+    // ===== STAGE 2: VOICE RECORDING STUDIO =====
+    let mediaRecorder, recChunks = [], recStream, recTimerInt, recSeconds = 0;
+    let audioCtx, analyser, animFrame;
+    const savedRecordings = [];
+
+    function fmtTime(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    async function startRecording() {
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+        mediaRecorder = new MediaRecorder(recStream, { mimeType: mime });
+        recChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = saveRecordingBlob;
+        mediaRecorder.start();
+
+        recSeconds = 0;
+        document.getElementById('recTimer').textContent = '00:00';
+        recTimerInt = setInterval(() => {
+          if (mediaRecorder.state === 'recording') {
+            recSeconds++;
+            document.getElementById('recTimer').textContent = fmtTime(recSeconds);
+          }
+        }, 1000);
+        startWaveform(recStream);
+
+        document.getElementById('recStartBtn').disabled = true;
+        document.getElementById('recPauseBtn').disabled = false;
+        document.getElementById('recStopBtn').disabled = false;
+        document.getElementById('recStatus').textContent = 'Recording privately...';
+      } catch (err) {
+        document.getElementById('recStatus').textContent = 'Microphone access denied or requires HTTPS.';
+      }
+    }
+
+    function togglePauseRecording() {
+      if (!mediaRecorder) return;
+      const btn = document.getElementById('recPauseBtn');
+      if (mediaRecorder.state === 'recording') {
+        mediaRecorder.pause();
+        btn.textContent = 'Resume';
+        document.getElementById('recStatus').textContent = 'Paused';
+      } else if (mediaRecorder.state === 'paused') {
+        mediaRecorder.resume();
+        btn.textContent = 'Pause';
+        document.getElementById('recStatus').textContent = 'Recording privately...';
+      }
+    }
+
+    function stopRecording() {
+      if (!mediaRecorder) return;
+      mediaRecorder.stop();
+      recStream.getTracks().forEach(t => t.stop());
+      clearInterval(recTimerInt);
+      cancelAnimationFrame(animFrame);
+      if (audioCtx) audioCtx.close();
+
+      document.getElementById('recStartBtn').disabled = false;
+      document.getElementById('recPauseBtn').disabled = true;
+      document.getElementById('recPauseBtn').textContent = 'Pause';
+      document.getElementById('recStopBtn').disabled = true;
+      document.getElementById('recStatus').textContent = 'Saved privately on this device.';
+    }
+
+    function saveRecordingBlob() {
+      const blob = new Blob(recChunks, { type: mediaRecorder.mimeType });
+      const url = URL.createObjectURL(blob);
+      const surah = document.getElementById('recSurahInput').value || 1;
+      const ayah = document.getElementById('recAyahInput').value || 1;
+      savedRecordings.unshift({
+        id: Date.now(),
+        name: `Surah ${surah} • Ayah ${ayah}`,
+        surah, ayah, url, blob,
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      renderRecordingLibrary();
+    }
+
+    function renderRecordingLibrary() {
+      const box = document.getElementById('recordingLibrary');
+      if (!savedRecordings.length) {
+        box.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">No recordings saved yet.</p>`;
+        return;
+      }
+      box.innerHTML = savedRecordings.map(r => `
+        <div class="p-3 rounded-xl bg-noor-card border border-white/10 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold text-white">${r.name}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-gray-400">${r.date}</span>
+              <button onclick="renameRecording(${r.id})" class="text-[10px] text-noor-gold">Rename</button>
+              <button onclick="deleteRecording(${r.id})" class="text-[10px] text-rose-400">Delete</button>
+            </div>
+          </div>
+          <audio controls src="${r.url}" class="w-full h-8"></audio>
+        </div>
+      `).join('');
+    }
+
+    function renameRecording(id) {
+      const item = savedRecordings.find(r => r.id === id);
+      if (!item) return;
+      const newName = prompt('Rename recording:', item.name);
+      if (newName && newName.trim()) { item.name = newName.trim(); renderRecordingLibrary(); }
+    }
+
+    function deleteRecording(id) {
+      const idx = savedRecordings.findIndex(r => r.id === id);
+      if (idx > -1) {
+        URL.revokeObjectURL(savedRecordings[idx].url);
+        savedRecordings.splice(idx, 1);
+        renderRecordingLibrary();
+      }
+    }
+
+    function startWaveform(stream) {
+      const canvas = document.getElementById('waveformCanvas');
+      const ctx = canvas.getContext('2d');
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+
+      function draw() {
+        animFrame = requestAnimationFrame(draw);
+        analyser.getByteTimeDomainData(buf);
+        ctx.fillStyle = '#050807';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#D4AF37';
+        ctx.beginPath();
+        const slice = canvas.width / buf.length;
+        let x = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = buf[i] / 128.0;
+          const y = (v * canvas.height) / 2;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          x += slice;
+        }
+        ctx.stroke();
+      }
+      draw();
+    }
+
+    async function playSheikhComparison() {
+      const s = document.getElementById('recSurahInput').value || 1;
+      const a = document.getElementById('recAyahInput').value || 1;
+      const player = document.getElementById('compareSheikhAudio');
+      player.classList.remove('hidden');
+      try {
+        const res = await fetch(`https://api.quran.com/api/v4/recitations/${state.reciterId}/by_ayah/${s}:${a}`);
+        const data = await res.json();
+        const url = data.audio_files[0]?.url;
+        if (url) {
+          player.src = url.startsWith('http') ? url : `https://verses.quran.com/${url}`;
+          player.play();
+        }
+      } catch (e) {
+        document.getElementById('recStatus').textContent = 'Could not load Sheikh audio for that Ayah.';
+      }
+    }
+
+    function playLatestRecording() {
+      if (!savedRecordings.length) return alert('Record an Ayah first.');
+      new Audio(savedRecordings[0].url).play();
+    }
+
+    function runRecitationFeedback() {
+      const box = document.getElementById('aiFeedbackBox');
+      if (!savedRecordings.length) {
+        box.innerHTML = `<span class="text-rose-400">No recording found yet.</span> Please record an Ayah first.`;
+        return;
+      }
+      const latest = savedRecordings[0];
+      box.innerHTML = `
+        <p class="text-noor-gold font-semibold">Uncertain / Backend Required (${latest.name})</p>
+        <p class="mt-1 text-gray-300">
+          Cannot verify pronunciation or Tajweed (Madd, Ghunnah, Ikhfa, Idgham, Iqlab, Izhar, Qalqalah) automatically without a connected Quran ASR model. No mistakes are guessed or invented.
+        </p>
+      `;
+    }
+<button onclick="switchTab('memorize')" class="nav-btn flex flex-col items-center text-gray-400 text-[10px] gap-1" data-tab="memorize">
+  <span class="text-base">🧠</span><span>Memorize</span>
+</button>
+<section id="view-memorize" class="hidden space-y-4">
+  <div class="rounded-2xl p-4 bg-gradient-to-br from-noor-emerald/70 to-noor-card border border-noor-gold/30 space-y-3">
+    <div class="flex justify-between items-center">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-noor-gold">Hifz & Revision</p>
+        <h2 class="text-base font-semibold text-white">Memorization Trainer</h2>
+      </div>
+      <span id="memStreakText" class="text-xs font-semibold text-noor-gold">0d Streak</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <input id="memSurahInput" type="number" min="1" max="114" value="1" class="p-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white" />
+      <select id="memStatusSelect" onchange="saveSurahMemStatus()" class="p-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white">
+        <option value="new">New</option>
+        <option value="learning">Learning</option>
+        <option value="reviewing">Reviewing</option>
+        <option value="memorized">Memorized</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button onclick="loadMemPracticeAyah()" class="px-3 py-1.5 rounded-xl bg-noor-gold text-black text-xs font-semibold">Load Ayah</button>
+      <button onclick="toggleHideFullAyah()" class="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs">Hide/Reveal Ayah</button>
+      <button onclick="revealNextWord()" class="px-3 py-1.5 rounded-xl bg-noor-emerald text-emerald-100 text-xs border border-emerald-500/30">Reveal Next Word</button>
+    </div>
+  </div>
+
+  <!-- Interactive Word-by-Word Mask Box -->
+  <div class="rounded-2xl p-4 bg-noor-card border border-white/10 space-y-2">
+    <p class="text-[10px] uppercase tracking-wider text-gray-400">Tap hidden words to reveal</p>
+    <div id="memWordsBox" dir="rtl" class="font-quran text-2xl leading-[2.3] text-right text-gray-100 min-h-[70px]">
+      Tap "Load Ayah" to start practicing.
+    </div>
+  </div>
+
+  <!-- 114-Surah Visual Memorization Map -->
+  <div class="rounded-2xl p-4 bg-noor-card border border-white/10 space-y-2.5">
+    <div class="flex justify-between items-center">
+      <h3 class="text-xs font-semibold text-noor-gold uppercase tracking-wider">114-Surah Map</h3>
+      <span class="text-[10px] text-gray-400">Tap to cycle status</span>
+    </div>
+    <div id="surahMemMap" class="grid grid-cols-6 gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+  </div>
+</section>
+    // ===== STAGE 3: MEMORIZATION SYSTEM & 114-SURAH MAP =====
+    const memStatuses = ['new', 'learning', 'reviewing', 'memorized'];
+    const memColors = {
+      new: 'bg-white/5 text-gray-400 border-white/10',
+      learning: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      reviewing: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+      memorized: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50'
+    };
+    let memData = JSON.parse(localStorage.getItem('noor_mem_map') || '{}');
+    let memWords = [];
+    let memRevealedCount = 0;
+    let memFullHidden = false;
+
+    function renderSurahMemMap() {
+      const mapEl = document.getElementById('surahMemMap');
+      if (!mapEl) return;
+      mapEl.innerHTML = Array.from({ length: 114 }, (_, idx) => {
+        const num = idx + 1;
+        const st = memData[num] || 'new';
+        return `<button onclick="cycleSurahMem(${num})" class="py-1.5 rounded-lg border text-[11px] font-mono font-semibold ${memColors[st]}" title="Surah ${num}: ${st}">${num}</button>`;
+      }).join('');
+    }
+
+    function cycleSurahMem(num) {
+      const cur = memData[num] || 'new';
+      const next = memStatuses[(memStatuses.indexOf(cur) + 1) % memStatuses.length];
+      memData[num] = next;
+      localStorage.setItem('noor_mem_map', JSON.stringify(memData));
+      if (parseInt(document.getElementById('memSurahInput').value) === num) {
+        document.getElementById('memStatusSelect').value = next;
+      }
+      renderSurahMemMap();
+    }
+
+    function saveSurahMemStatus() {
+      const num = parseInt(document.getElementById('memSurahInput').value) || 1;
+      memData[num] = document.getElementById('memStatusSelect').value;
+      localStorage.setItem('noor_mem_map', JSON.stringify(memData));
+      renderSurahMemMap();
+    }
+
+    async function loadMemPracticeAyah() {
+      const s = parseInt(document.getElementById('memSurahInput').value) || 1;
+      const a = parseInt(document.getElementById('recAyahInput')?.value) || 1;
+      document.getElementById('memStatusSelect').value = memData[s] || 'new';
+      document.getElementById('memWordsBox').innerHTML = `<span class="text-xs font-sans text-gray-400">Loading Ayah...</span>`;
+      try {
+        const res = await fetch(`https://api.quran.com/api/v4/quran/verses/uthmani?verse_key=${s}:${a}`);
+        const data = await res.json();
+        const text = data.verses?.[0]?.text_uthmani || '';
+        memWords = text.trim().split(/\s+/);
+        memRevealedCount = 0;
+        memFullHidden = false;
+        renderMemWords();
+      } catch (e) {
+        document.getElementById('memWordsBox').innerHTML = `<span class="text-xs font-sans text-rose-400">Could not load Ayah.</span>`;
+      }
+    }
+
+    function renderMemWords() {
+      const box = document.getElementById('memWordsBox');
+      if (!memWords.length) return;
+      box.innerHTML = memWords.map((w, i) => {
+        const shown = !memFullHidden && i < memRevealedCount;
+        return shown
+          ? `<span class="inline-block mx-1 text-noor-goldLight">${w}</span>`
+          : `<button onclick="revealWordAt(${i})" class="inline-block mx-1 px-2 py-0.5 rounded bg-noor-emerald/70 border border-noor-gold/30 text-transparent select-none hover:border-noor-gold">${w}</button>`;
+      }).join('');
+    }
+
+    function revealWordAt(idx) {
+      memFullHidden = false;
+      if (idx >= memRevealedCount) memRevealedCount = idx + 1;
+      renderMemWords();
+    }
+
+    function revealNextWord() {
+      memFullHidden = false;
+      if (memRevealedCount < memWords.length) {
+        memRevealedCount++;
+        renderMemWords();
+      }
+    }
+
+    function toggleHideFullAyah() {
+      memFullHidden = !memFullHidden;
+      if (!memFullHidden) memRevealedCount = memWords.length;
+      renderMemWords();
+    }
